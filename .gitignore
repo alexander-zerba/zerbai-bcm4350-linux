@@ -16,3 +16,23 @@ source/
 .env*
 *.pem
 *.key
+
+# Local-only diagnostics and credentials
+*.p12
+*.pfx
+*.ppk
+*.kdbx
+id_rsa*
+id_ed25519*
+*.sqlite*
+*.db
+*.dump
+*.bundle
+*.bak
+*.swp
+*.age
+*.gpg
+*.asc
+local-notes/
+private/
+reports/

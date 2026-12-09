@@ -108,6 +108,21 @@ class InitramfsTests(unittest.TestCase):
             z.HOOK.write_text(z.HOOK_TEXT)
             z.remove_owned_hook()
             self.assertFalse(z.HOOK.exists())
+    def test_atomic_hook_creation(self):
+        with tempfile.TemporaryDirectory() as d, patch.object(z, "HOOK", Path(d)/"hook"):
+            z.create_hook()
+            self.assertEqual(z.HOOK.read_text(), z.HOOK_TEXT)
+            self.assertEqual(z.HOOK.stat().st_mode & 0o777, 0o755)
+            self.assertEqual(list(Path(d).iterdir()), [z.HOOK])
+    def test_atomic_hook_refuses_existing(self):
+        with tempfile.TemporaryDirectory() as d, patch.object(z, "HOOK", Path(d)/"hook"):
+            z.HOOK.write_text("unrelated")
+            with self.assertRaises(FileExistsError): z.create_hook()
+            self.assertEqual(z.HOOK.read_text(), "unrelated")
+    def test_atomic_hook_failed_link_leaves_no_partial_file(self):
+        with tempfile.TemporaryDirectory() as d, patch.object(z, "HOOK", Path(d)/"hook"), patch.object(z.os, "link", side_effect=OSError("synthetic failure")):
+            with self.assertRaises(OSError): z.create_hook()
+            self.assertEqual(list(Path(d).iterdir()), [])
     def test_legacy_hook_absent(self):
         with tempfile.TemporaryDirectory() as d, patch.object(z, 'HOOK', Path(d)/'hook'):
             z.remove_owned_hook()

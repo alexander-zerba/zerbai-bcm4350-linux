@@ -2,11 +2,11 @@
 
 **A conservative Ubuntu Wi-Fi backport for Intel MacBooks.**
 
-`0.1.0-alpha · source-level evidence · hardware validation pending`
+`0.1.2-alpha · experimental source · hardware validation pending`
 
 A small, auditable tool for investigating the `brcmfmac` RX DMA regression on a 2017 MacBook Pro. It applies an existing upstream correction to the matching Ubuntu source, builds only the driver module, and installs it separately from the distribution module. It does not disable VT-d, change GRUB, reload live networking, or automatically patch future kernels.
 
-> **Experimental:** v0.1.0-alpha compiled and loaded on the target, but Wi-Fi initialization failed at the WCC vendor request during early boot. v0.1.1-alpha adds an ABI-scoped initramfs hook; its hardware retest is pending. Do not treat this repository as a validated fix or a security update. Prefer an official corrected Ubuntu kernel when available.
+> **Experimental:** v0.1.0-alpha compiled and loaded on the target, but Wi-Fi initialization failed at the WCC vendor request during early boot. v0.1.1-alpha adds an ABI-scoped initramfs hook; its hardware retest is pending. v0.1.2-alpha adds release hygiene and atomic hook creation without changing the RX DMA patch. Do not treat this repository as a validated fix or a security update. Prefer an official corrected Ubuntu kernel when available.
 
 ## Evidence and scope
 
@@ -75,7 +75,7 @@ Verification checks the loaded source version, selected module, translated IOMMU
 
 ## Upgrade from v0.1.0-alpha
 
-Boot the known-good fallback locally first. Run `python3 zerbai.py diagnose` to record the existing initramfs module listing (use `sudo` if permissions require it). Run `sudo python3 zerbai.py rollback` from the new version to remove the old override. The new version accepts the old manifest. Reuse your own locally built v0.1.0 artifact with `sudo python3 zerbai.py install --out /path/to/old/build-output` or build again. No binary has changed in v0.1.1; the integration and verification have changed. If any check fails, stop and retain the fallback.
+Boot the known-good fallback locally first. Run `python3 zerbai.py diagnose` to record the existing initramfs module listing (use `sudo` if permissions require it). Run `sudo python3 zerbai.py rollback` from the new version to remove the old override. The new version accepts the old manifest. Reuse your own locally built v0.1.0 artifact with `sudo python3 zerbai.py install --out /path/to/old/build-output` or build again. The RX DMA patch has not changed since v0.1.0; only integration, verification and release hygiene have changed. If any check fails, stop and retain the fallback.
 
 The suspected missing early-boot dependency is not confirmed until the old image is inspected. A similar failure for a different Broadcom vendor module is documented in [Ubuntu bug #2169127](https://bugs.launchpad.net/bugs/2169127). The Linux driver dynamically requests its vendor module; it is not necessarily captured by ordinary static dependency resolution.
 
@@ -95,12 +95,18 @@ Keep normal Ubuntu security updates enabled. The override is tied to one ABI and
 
 ## Development
 
+See [dependency and license inventory](docs/DEPENDENCIES.md).
+
 ```bash
 python3 -m unittest discover -s tests -v
 python3 -m py_compile zerbai.py
 ```
 
 The tests are synthetic and do not compile or load a real kernel module. See `docs/VALIDATION.md` for release gates and `docs/PUBLISHING.md` for first-commit instructions. Contributions and reports should exclude SSIDs, MAC addresses, hostnames, machine identifiers, IP addresses and raw journals.
+
+## Security and disclosure
+
+See [SECURITY.md](SECURITY.md). Do not publish private diagnostics. This is not a validated repair or an official security update.
 
 ## License
 

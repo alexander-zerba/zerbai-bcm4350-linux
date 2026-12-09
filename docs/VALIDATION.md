@@ -31,10 +31,15 @@ The observed sequence was `brcmf_fwvid_request_module: mod=wcc: failed 256`, `br
 
 ## Manual recovery if interrupted
 
+Prefer the reviewed `rollback` command. The manual commands below are an escalation for a trusted local administrator, not an unattended script. Verify the hook is removed if present and owned by this project before continuing; stop on any unexpected file or symlink.
+
 Boot the known-working fallback through GRUB. Confirm `uname -r` is NOT `7.0.0-48-generic`. Inspect `/lib/modules/7.0.0-48-generic/updates/zerbai-bcm4350/` and its manifest. If the directory contains only this project's files and you have verified they are safe to remove, run:
 
 ```bash
-# If the v0.1.1 hook exists, inspect it and remove it only if it matches HOOK_TEXT in zerbai.py.\n# sudo rm /etc/initramfs-tools/hooks/zerbai-bcm4350\nsudo rm -f /lib/modules/7.0.0-48-generic/updates/zerbai-bcm4350/brcmfmac.ko \
+# Only after checking ownership, content and paths as described above.
+# If the project hook exists, compare it with HOOK_TEXT and remove only an exact match.
+# sudo rm /etc/initramfs-tools/hooks/zerbai-bcm4350
+sudo rm -f /lib/modules/7.0.0-48-generic/updates/zerbai-bcm4350/brcmfmac.ko \
            /lib/modules/7.0.0-48-generic/updates/zerbai-bcm4350/manifest.json
 sudo rmdir /lib/modules/7.0.0-48-generic/updates/zerbai-bcm4350
 sudo depmod -a 7.0.0-48-generic

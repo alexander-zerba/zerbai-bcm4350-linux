@@ -218,6 +218,15 @@ def check_initramfs(listing):
             'Target initramfs must contain the packaged WCC vendor module')
 
 
+def create_hook():
+    """Publish a complete hook atomically; never replace an existing path."""
+    with tempfile.TemporaryDirectory(prefix=".zerbai-hook-", dir=HOOK.parent) as tmp:
+        staged = Path(tmp) / "hook"
+        staged.write_text(HOOK_TEXT)
+        staged.chmod(0o755)
+        os.link(staged, HOOK)
+
+
 def check_hook():
     require(HOOK.is_file() and not HOOK.is_symlink() and HOOK.read_text() == HOOK_TEXT,
             'Project initramfs hook missing or modified')
@@ -275,9 +284,7 @@ def install(out):
             shutil.copyfile(stage, DEST)
             DEST.chmod(0o644)
             (DEST.parent / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
-            with HOOK.open('x') as f:
-                f.write(HOOK_TEXT)
-            HOOK.chmod(0o755)
+            create_hook()
             refresh()
             require(selected() == DEST.resolve(), 'Module resolver did not select override')
             initramfs_check()
